@@ -1,0 +1,294 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.course.c202301020409.mapper.TeacherMapper">
+    <select id="getAllTeacherWithTeacherAvailableSlotAndReview" resultMap="teacher">
+        SELECT
+            teachers.*,
+            teacher_available_slots.id AS slot_id,
+            teacher_available_slots.teacher_id AS tid,
+            teacher_available_slots.day_of_week,
+            teacher_available_slots.start_time,
+            teacher_available_slots.end_time,
+            teacher_available_slots.is_available,
+            teacher_available_slots.created_at AS slot_created_at,
+            review.id AS review_id,
+            review.order_id,
+            review.student_id,
+            review.teacher_id AS rid,
+            review.rating,
+            review.content,
+            review.review_type,
+            review.is_anonymous,
+            review.created_at AS review_created_at
+        FROM teachers
+        LEFT JOIN teacher_available_slots ON teachers.id = teacher_available_slots.teacher_id
+        LEFT JOIN review ON teachers.id = review.teacher_id
+        ORDER BY teachers.created_at DESC
+    </select>
+
+    <resultMap id="teacher" type="com.course.c202301020409.model.Teacher">
+        <!-- 映射 Teacher 自身字段 -->
+        <id property="id" column="id"/>
+      
+        <result property="real_name" column="real_name"/>
+        <result property="gender" column="gender"/>
+        <result property="university" column="university"/>
+        <result property="major" column="major"/>
+        <result property="grade_level" column="grade_level"/>
+        <result property="id_card" column="id_card"/>
+        <result property="student_card" column="student_card"/>
+        <result property="contact_phone" column="contact_phone"/>
+        <result property="wechat_id" column="wechat_id"/>
+        <result property="teaching_style" column="teaching_style"/>
+        <result property="experience_years" column="experience_years"/>
+        <result property="hourly_rate" column="hourly_rate"/>
+        <result property="status" column="status"/>
+        <result property="total_orders" column="total_orders"/>
+        <result property="avg_rating" column="avg_rating"/>
+        <result property="created_at" column="created_at"/>
+        <result property="updated_at" column="updated_at"/>
+
+        <!-- 映射 TeacherAvailableSlot 集合 -->
+        <collection property="teacherAvailableSlotsList" ofType="com.course.c202301020409.model.TeacherAvailableSlot">
+            <id property="id" column="slot_id"/>
+            <result property="teacher_id" column="tid"/>
+            <result property="day_of_week" column="day_of_week"/>
+            <result property="start_time" column="start_time"/>
+            <result property="end_time" column="end_time"/>
+            <result property="is_available" column="is_available"/>
+            <result property="created_at" column="slot_created_at"/>
+        </collection>
+
+        <!-- 映射 Review 集合 -->
+        <collection property="reviewsList" ofType="com.course.c202301020409.model.Review">
+            <id property="id" column="review_id"/>
+            <result property="order_id" column="order_id"/>
+            <result property="student_id" column="student_id"/>
+            <result property="teacher_id" column="rid"/>
+            <result property="rating" column="rating"/>
+            <result property="content" column="content"/>
+            <result property="review_type" column="review_type"/>
+            <result property="is_anonymous" column="is_anonymous"/>
+            <result property="created_at" column="review_created_at"/>
+        </collection>
+    </resultMap>
+
+    <!-- 分页查询教师列表（包含关联数据） -->
+    <select id="listTeachersWithRelations" resultMap="teacher">
+        SELECT
+            teachers.*,
+            teacher_available_slots.id AS slot_id,
+            teacher_available_slots.teacher_id AS tid,
+            teacher_available_slots.day_of_week,
+            teacher_available_slots.start_time,
+            teacher_available_slots.end_time,
+            teacher_available_slots.is_available,
+            teacher_available_slots.created_at AS slot_created_at,
+            review.id AS review_id,
+            review.order_id,
+            review.student_id,
+            review.teacher_id AS rid,
+            review.rating,
+            review.content,
+            review.review_type,
+            review.is_anonymous,
+            review.created_at AS review_created_at
+        FROM teachers
+        LEFT JOIN teacher_available_slots ON teachers.id = teacher_available_slots.teacher_id
+        LEFT JOIN review ON teachers.id = review.teacher_id
+        ORDER BY teachers.created_at DESC
+    </select>
+
+    <!-- 根据ID查询教师（包含关联数据） -->
+    <select id="getTeacherByIdWithRelations" parameterType="int" resultMap="teacher">
+        SELECT
+            teachers.*,
+            teacher_available_slots.id AS slot_id,
+            teacher_available_slots.teacher_id AS tid,
+            teacher_available_slots.day_of_week,
+            teacher_available_slots.start_time,
+            teacher_available_slots.end_time,
+            teacher_available_slots.is_available,
+            teacher_available_slots.created_at AS slot_created_at,
+            review.id AS review_id,
+            review.order_id,
+            review.student_id,
+            review.teacher_id AS rid,
+            review.rating,
+            review.content,
+            review.review_type,
+            review.is_anonymous,
+            review.created_at AS review_created_at
+        FROM teachers
+        LEFT JOIN teacher_available_slots ON teachers.id = teacher_available_slots.teacher_id
+        LEFT JOIN review ON teachers.id = review.teacher_id
+        WHERE teachers.id = #{id}
+    </select>
+
+    <!-- 新增教师主表 -->
+    <!-- 注意：status 字段已从 INSERT 语句中完全移除，因为数据库约束限制 -->
+    <!-- 如果需要设置 status，请在数据库层面设置默认值，或通过 UPDATE 语句单独更新 -->
+    <insert id="insertTeacher" parameterType="com.course.c202301020409.model.Teacher"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO teachers (
+            real_name,
+            gender,
+            university,
+            major,
+            grade_level,
+            id_card,
+            student_card,
+            contact_phone,
+            wechat_id,
+            teaching_style,
+            experience_years,
+            hourly_rate,
+            total_orders,
+            avg_rating,
+            created_at,
+            updated_at
+        ) VALUES (
+            #{real_name},
+            #{gender},
+            #{university},
+            #{major},
+            #{grade_level},
+            #{id_card},
+            #{student_card},
+            #{contact_phone},
+            #{wechat_id},
+            #{teaching_style},
+            #{experience_years},
+            #{hourly_rate},
+            #{total_orders},
+            #{avg_rating},
+            #{created_at},
+            #{updated_at}
+        )
+    </insert>
+
+    <!-- 新增教师可用时间段 -->
+    <insert id="insertTeacherAvailableSlot" parameterType="com.course.c202301020409.model.TeacherAvailableSlot"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO teacher_available_slots (
+            teacher_id,
+            day_of_week,
+            start_time,
+            end_time,
+            is_available,
+            created_at
+        ) VALUES (
+            #{teacher_id},
+            #{day_of_week},
+            #{start_time},
+            #{end_time},
+            #{is_available},
+            #{created_at}
+        )
+    </insert>
+
+    <!-- 新增评价 -->
+    <insert id="insertReview" parameterType="com.course.c202301020409.model.Review"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO review (
+            order_id,
+            student_id,
+            teacher_id,
+            rating,
+            content,
+            review_type,
+            is_anonymous,
+            created_at
+        ) VALUES (
+            #{order_id},
+            #{student_id},
+            #{teacher_id},
+            #{rating},
+            #{content},
+            #{review_type},
+            #{is_anonymous},
+            #{created_at}
+        )
+    </insert>
+
+    <!-- 更新教师主表 -->
+    <update id="updateTeacher" parameterType="com.course.c202301020409.model.Teacher">
+        UPDATE teachers
+        <set>
+          
+            <if test="real_name != null">real_name = #{real_name},</if>
+            <if test="gender != null">gender = #{gender},</if>
+            <if test="university != null">university = #{university},</if>
+            <if test="major != null">major = #{major},</if>
+            <if test="grade_level != null">grade_level = #{grade_level},</if>
+            <if test="id_card != null">id_card = #{id_card},</if>
+            <if test="student_card != null">student_card = #{student_card},</if>
+            <if test="contact_phone != null">contact_phone = #{contact_phone},</if>
+            <if test="wechat_id != null">wechat_id = #{wechat_id},</if>
+            <if test="teaching_style != null">teaching_style = #{teaching_style},</if>
+            <if test="experience_years != null">experience_years = #{experience_years},</if>
+            <if test="hourly_rate != null">hourly_rate = #{hourly_rate},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="total_orders != null">total_orders = #{total_orders},</if>
+            <if test="avg_rating != null">avg_rating = #{avg_rating},</if>
+            <if test="updated_at != null">updated_at = #{updated_at},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 删除教师的所有可用时间段 -->
+    <delete id="deleteTeacherAvailableSlotsByTeacherId" parameterType="int">
+        DELETE FROM teacher_available_slots WHERE teacher_id = #{teacherId}
+    </delete>
+
+    <!-- 删除教师的所有评价 -->
+    <delete id="deleteReviewsByTeacherId" parameterType="int">
+        DELETE FROM review WHERE teacher_id = #{teacherId}
+    </delete>
+
+    <!-- 删除教师主表 -->
+    <delete id="deleteTeacherById" parameterType="int">
+        DELETE FROM teachers WHERE id = #{id}
+    </delete>
+
+    <!-- 模糊搜索教师（包含关联表字段） -->
+    <select id="searchTeachersWithRelations" parameterType="string" resultMap="teacher">
+        SELECT DISTINCT
+            teachers.*,
+            teacher_available_slots.id AS slot_id,
+            teacher_available_slots.teacher_id AS tid,
+            teacher_available_slots.day_of_week,
+            teacher_available_slots.start_time,
+            teacher_available_slots.end_time,
+            teacher_available_slots.is_available,
+            teacher_available_slots.created_at AS slot_created_at,
+            review.id AS review_id,
+            review.order_id,
+            review.student_id,
+            review.teacher_id AS rid,
+            review.rating,
+            review.content,
+            review.review_type,
+            review.is_anonymous,
+            review.created_at AS review_created_at
+        FROM teachers
+        LEFT JOIN teacher_available_slots ON teachers.id = teacher_available_slots.teacher_id
+        LEFT JOIN review ON teachers.id = review.teacher_id
+        <where>
+            <if test="keyword != null and keyword != ''">
+                (
+                    teachers.real_name LIKE CONCAT('%', #{keyword}, '%')
+                    OR teachers.university LIKE CONCAT('%', #{keyword}, '%')
+                    OR teachers.major LIKE CONCAT('%', #{keyword}, '%')
+                    OR teachers.contact_phone LIKE CONCAT('%', #{keyword}, '%')
+                    OR teachers.wechat_id LIKE CONCAT('%', #{keyword}, '%')
+                    OR teachers.teaching_style LIKE CONCAT('%', #{keyword}, '%')
+                    OR review.content LIKE CONCAT('%', #{keyword}, '%')
+                )
+            </if>
+        </where>
+        ORDER BY teachers.updated_at DESC
+    </select>
+</mapper>
+
+

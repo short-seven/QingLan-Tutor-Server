@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.course.c202301020409.mapper.UserMapper">
+
+
+    <insert id="addUser"  useGeneratedKeys="true" keyProperty="id" parameterType="com.course.c202301020409.model.User">
+        insert into t_user(username,password,email,phone,status,create_time,update_time)
+        values(#{username},#{password},#{email},#{phone},#{status},now(),now())
+    </insert>
+
+    <select id="getUserByUserName" parameterType="String" resultType="com.course.c202301020409.model.User">
+        select * from t_user where username=#{username}
+    </select>
+</mapper>

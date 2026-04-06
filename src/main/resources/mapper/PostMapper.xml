@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.course.c202301020409.mapper.PostMapper">
+    <select id="getAllPosts" resultMap="post">
+        SELECT post.*,
+               question_post.bounty,
+               question_post.status,
+               question_post.best_answer_id,
+               question_post.view_count,
+               question_post.last_bump_time,
+               question_post.has_image,
+               question_post.subject_tag
+        FROM post
+                 LEFT JOIN question_post
+                           ON post.post_id= question_post.post_id
+    </select>
+    <resultMap id="post" type="com.course.c202301020409.model.Post">
+        <id property="post_id" column="post_id"></id>
+        <result property="author_id" column="author_id"></result>
+        <result property="post_type" column="post_type"></result>
+        <result property="title" column="title"></result>
+        <result property="content" column="content"></result>
+        <result property="like_count" column="like_count"></result>
+        <result property="comment_count" column="comment_count"></result>
+        <result property="is_stickied" column="is_stickied"></result>
+        <result property="created_at" column="created_at"></result>
+        <result property="updated_at" column="updated_at"></result>
+        <result property="status" column="status"></result>
+
+        <association property="questionPost" javaType="com.course.c202301020409.model.QuestionPost">
+            <id property="post_id" column="post_id"></id>
+            <result property="bounty" column="bounty"></result>
+            <result property="status" column="status"></result>
+            <result property="best_answer_id" column="best_answer_id"></result>
+            <result property="view_count" column="view_count"></result>
+            <result property="last_bump_time" column="last_bump_time"></result>
+            <result property="has_image" column="has_image"></result>
+            <result property="subject_tag" column="subject_tag"></result>
+        </association>
+    </resultMap>
+    <insert id="addPost"  useGeneratedKeys="true" keyProperty="post_id" parameterType="com.course.c202301020409.model.Post">
+        INSERT INTO post (
+            author_id,
+            post_type,
+            title,
+            content,
+            like_count,
+            comment_count,
+            is_stickied,
+            status
+        ) VALUES (
+                     #{author_id},
+                     #{post_type},
+                     #{title},
+                     #{content},
+                     #{like_count},
+                     #{comment_count},
+                     #{is_stickied},
+                     #{status}
+                 )
+    </insert>
+    <insert id="addQuestionPost" parameterType="com.course.c202301020409.model.QuestionPost">
+        INSERT INTO question_post (
+            post_id,
+            bounty,
+            status,
+            best_answer_id,
+            view_count,
+            has_image,
+            subject_tag
+        ) VALUES (
+                     #{post_id},
+                     #{bounty},
+                     #{status},
+                     #{best_answer_id},
+                     #{view_count},
+                     #{has_image},
+                     #{subject_tag}
+                 )
+    </insert>
+    <delete id="deletePostById"  parameterType="integer">
+        delete from post where post_id=#{id}
+    </delete>
+    <delete id="deleteQuestionPostById"  parameterType="integer">
+        delete from question_post where post_id=#{id}
+    </delete>
+    <!-- 新增：更新 post 表 -->
+    <update id="updatePost" parameterType="com.course.c202301020409.model.Post">
+        UPDATE post
+        SET
+            author_id = #{author_id},
+            post_type = #{post_type},
+            title = #{title},
+            content = #{content},
+            like_count = #{like_count},
+            comment_count = #{comment_count},
+            is_stickied = #{is_stickied},
+
+            status = #{status}
+        WHERE post_id = #{post_id}
+    </update>
+
+    <!-- 新增：更新 question_post 表 -->
+    <update id="updateQuestionPost" parameterType="com.course.c202301020409.model.QuestionPost">
+        UPDATE question_post
+        SET
+            bounty = #{bounty},
+            status = #{status},
+            best_answer_id = #{best_answer_id},
+            view_count = #{view_count},
+
+            has_image = #{has_image},
+            subject_tag = #{subject_tag}
+        WHERE post_id = #{post_id}
+    </update>
+    <!-- 按标题查询，关联返回 post 和 question_post 数据 -->
+    <select id="getPostByTitle" parameterType="string" resultMap="post">
+        SELECT
+        post.*,
+        question_post.bounty,
+        question_post.status AS question_status,
+        question_post.best_answer_id,
+        question_post.view_count,
+        question_post.last_bump_time,
+        question_post.has_image,
+        question_post.subject_tag
+        FROM post
+        LEFT JOIN question_post
+        ON post.post_id = question_post.post_id
+        WHERE post.title LIKE CONCAT('%', #{title}, '%')  <!-- 使用 #{} 防止 SQL 注入，替代 ${} -->
+    </select>
+
+    <!-- 点赞：自增 -->
+    <update id="incrementLikes" parameterType="int">
+        UPDATE post
+        SET like_count = like_count + 1
+        WHERE post_id = #{id}
+    </update>
+
+    <!-- 取消点赞：自减，防止负数 -->
+    <update id="decrementLikes" parameterType="int">
+        UPDATE post
+        SET like_count = CASE WHEN like_count > 0 THEN like_count - 1 ELSE 0 END
+        WHERE post_id = #{id}
+    </update>
+
+</mapper>

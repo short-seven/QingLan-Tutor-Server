@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.course.c202301020409.mapper.StudentMapper">
+
+    <resultMap id="StudentMap" type="com.course.c202301020409.model.Student">
+        <id property="id" column="id"/>
+        <result property="real_name" column="real_name"/>
+        <result property="gender" column="gender"/>
+        <result property="grade" column="grade"/>
+        <result property="school" column="school"/>
+        <result property="contact_phone" column="contact_phone"/>
+        <result property="parent_name" column="parent_name"/>
+        <result property="parent_phone" column="parent_phone"/>
+        <result property="address" column="address"/>
+        <result property="learning_status" column="learning_status"/>
+        <result property="created_at" column="created_at"/>
+        <result property="updated_at" column="updated_at"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,
+        real_name,
+        gender,
+        grade,
+        school,
+        contact_phone,
+        parent_name,
+        parent_phone,
+        address,
+        learning_status,
+        created_at,
+        updated_at
+    </sql>
+
+    <select id="listStudents" resultMap="StudentMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM students
+        ORDER BY created_at DESC
+    </select>
+
+    <select id="getStudentById" parameterType="int" resultMap="StudentMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM students
+        WHERE id = #{id}
+    </select>
+
+    <insert id="insertStudent" parameterType="com.course.c202301020409.model.Student"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO students (
+       
+            real_name,
+            gender,
+            grade,
+            school,
+            contact_phone,
+            parent_name,
+            parent_phone,
+            address,
+            learning_status,
+            created_at,
+            updated_at
+        ) VALUES (
+
+            #{real_name},
+            #{gender},
+            #{grade},
+            #{school},
+            #{contact_phone},
+            #{parent_name},
+            #{parent_phone},
+            #{address},
+            #{learning_status},
+            #{created_at},
+            #{updated_at}
+        )
+    </insert>
+
+    <update id="updateStudent" parameterType="com.course.c202301020409.model.Student">
+        UPDATE students
+        <set>
+          
+            <if test="real_name != null">real_name = #{real_name},</if>
+            <if test="gender != null">gender = #{gender},</if>
+            <if test="grade != null">grade = #{grade},</if>
+            <if test="school != null">school = #{school},</if>
+            <if test="contact_phone != null">contact_phone = #{contact_phone},</if>
+            <if test="parent_name != null">parent_name = #{parent_name},</if>
+            <if test="parent_phone != null">parent_phone = #{parent_phone},</if>
+            <if test="address != null">address = #{address},</if>
+            <if test="learning_status != null">learning_status = #{learning_status},</if>
+            <if test="updated_at != null">updated_at = #{updated_at},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteStudentById" parameterType="int">
+        DELETE FROM students WHERE id = #{id}
+    </delete>
+
+    <select id="searchStudents" parameterType="string" resultMap="StudentMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM students
+        <where>
+            <if test="keyword != null and keyword != ''">
+                (
+                    real_name LIKE CONCAT('%', #{keyword}, '%')
+                    OR school LIKE CONCAT('%', #{keyword}, '%')
+                    OR contact_phone LIKE CONCAT('%', #{keyword}, '%')
+                    OR parent_name LIKE CONCAT('%', #{keyword}, '%')
+                    OR parent_phone LIKE CONCAT('%', #{keyword}, '%')
+                )
+            </if>
+        </where>
+        ORDER BY updated_at DESC
+    </select>
+
+</mapper>
+

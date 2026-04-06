@@ -1,0 +1,353 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.course.c202301020409.mapper.OrderMapper">
+
+    <!-- 订单结果映射，包含学生和教师信息 -->
+    <resultMap id="orderWithRelations" type="com.course.c202301020409.model.Order">
+        <!-- 订单自身字段 -->
+        <id property="id" column="order_id"/>
+        <result property="order_number" column="order_number"/>
+        <result property="student_id" column="student_id"/>
+        <result property="teacher_id" column="teacher_id"/>
+        <result property="subject_id" column="subject_id"/>
+        <result property="total_hours" column="total_hours"/>
+        <result property="total_amount" column="total_amount"/>
+        <result property="order_status" column="order_status"/>
+        <result property="teaching_mode" column="teaching_mode"/>
+        <result property="teaching_address" column="teaching_address"/>
+        <result property="start_date" column="start_date"/>
+        <result property="end_date" column="end_date"/>
+        <result property="created_at" column="order_created_at"/>
+        <result property="updated_at" column="order_updated_at"/>
+
+        <!-- 关联学生信息 -->
+        <association property="student" javaType="com.course.c202301020409.model.Student">
+            <id property="id" column="student_id"/>
+            <result property="real_name" column="student_name"/>
+            <result property="gender" column="student_gender"/>
+            <result property="grade" column="student_grade"/>
+            <result property="school" column="student_school"/>
+            <result property="contact_phone" column="student_phone"/>
+            <result property="parent_name" column="parent_name"/>
+            <result property="parent_phone" column="parent_phone"/>
+            <result property="address" column="student_address"/>
+            <result property="learning_status" column="learning_status"/>
+        </association>
+
+        <!-- 关联教师信息 -->
+        <association property="teacher" javaType="com.course.c202301020409.model.Teacher">
+            <id property="id" column="teacher_id"/>
+            <result property="real_name" column="teacher_name"/>
+            <result property="gender" column="teacher_gender"/>
+            <result property="university" column="university"/>
+            <result property="major" column="major"/>
+            <result property="grade_level" column="grade_level"/>
+            <result property="contact_phone" column="teacher_phone"/>
+            <result property="wechat_id" column="wechat_id"/>
+            <result property="teaching_style" column="teaching_style"/>
+            <result property="experience_years" column="experience_years"/>
+            <result property="hourly_rate" column="hourly_rate"/>
+            <result property="status" column="teacher_status"/>
+        </association>
+    </resultMap>
+
+    <!-- 分页查询订单列表（包含学生和教师信息） -->
+    <select id="listOrders" resultMap="orderWithRelations">
+        SELECT
+            o.id AS order_id,
+            o.order_number,
+            o.student_id,
+            o.teacher_id,
+            o.subject_id,
+            o.total_hours,
+            o.total_amount,
+            o.order_status,
+            o.teaching_mode,
+            o.teaching_address,
+            o.start_date,
+            o.end_date,
+            o.created_at AS order_created_at,
+            o.updated_at AS order_updated_at,
+            s.id AS student_id,
+            s.real_name AS student_name,
+            s.gender AS student_gender,
+            s.grade AS student_grade,
+            s.school AS student_school,
+            s.contact_phone AS student_phone,
+            s.parent_name,
+            s.parent_phone,
+            s.address AS student_address,
+            s.learning_status,
+            t.id AS teacher_id,
+            t.real_name AS teacher_name,
+            t.gender AS teacher_gender,
+            t.university,
+            t.major,
+            t.grade_level,
+            t.contact_phone AS teacher_phone,
+            t.wechat_id,
+            t.teaching_style,
+            t.experience_years,
+            t.hourly_rate,
+            t.status AS teacher_status
+        FROM orders o
+        LEFT JOIN students s ON o.student_id = s.id
+        LEFT JOIN teachers t ON o.teacher_id = t.id
+        ORDER BY o.created_at DESC
+    </select>
+
+    <!-- 根据ID查询订单（包含学生和教师信息） -->
+    <select id="getOrderByIdWithRelations" parameterType="int" resultMap="orderWithRelations">
+        SELECT
+            o.id AS order_id,
+            o.order_number,
+            o.student_id,
+            o.teacher_id,
+            o.subject_id,
+            o.total_hours,
+            o.total_amount,
+            o.order_status,
+            o.teaching_mode,
+            o.teaching_address,
+            o.start_date,
+            o.end_date,
+            o.created_at AS order_created_at,
+            o.updated_at AS order_updated_at,
+            s.id AS student_id,
+            s.real_name AS student_name,
+            s.gender AS student_gender,
+            s.grade AS student_grade,
+            s.school AS student_school,
+            s.contact_phone AS student_phone,
+            s.parent_name,
+            s.parent_phone,
+            s.address AS student_address,
+            s.learning_status,
+            t.id AS teacher_id,
+            t.real_name AS teacher_name,
+            t.gender AS teacher_gender,
+            t.university,
+            t.major,
+            t.grade_level,
+            t.contact_phone AS teacher_phone,
+            t.wechat_id,
+            t.teaching_style,
+            t.experience_years,
+            t.hourly_rate,
+            t.status AS teacher_status
+        FROM orders o
+        LEFT JOIN students s ON o.student_id = s.id
+        LEFT JOIN teachers t ON o.teacher_id = t.id
+        WHERE o.id = #{id}
+    </select>
+
+    <!-- 新增订单 -->
+    <insert id="insertOrder" parameterType="com.course.c202301020409.model.Order"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO orders (
+            order_number,
+            student_id,
+            teacher_id,
+            subject_id,
+            total_hours,
+            total_amount,
+            order_status,
+            teaching_mode,
+            teaching_address,
+            start_date,
+            end_date,
+            created_at,
+            updated_at
+        ) VALUES (
+            #{order_number},
+            #{student_id},
+            #{teacher_id},
+            #{subject_id},
+            #{total_hours},
+            #{total_amount},
+            #{order_status},
+            #{teaching_mode},
+            #{teaching_address},
+            #{start_date},
+            #{end_date},
+            #{created_at},
+            #{updated_at}
+        )
+    </insert>
+
+    <!-- 更新订单信息 -->
+    <update id="updateOrder" parameterType="com.course.c202301020409.model.Order">
+        UPDATE orders
+        <set>
+            <if test="order_number != null">order_number = #{order_number},</if>
+            <if test="student_id != null">student_id = #{student_id},</if>
+            <if test="teacher_id != null">teacher_id = #{teacher_id},</if>
+            <if test="subject_id != null">subject_id = #{subject_id},</if>
+            <if test="total_hours != null">total_hours = #{total_hours},</if>
+            <if test="total_amount != null">total_amount = #{total_amount},</if>
+            <if test="order_status != null">order_status = #{order_status},</if>
+            <if test="teaching_mode != null">teaching_mode = #{teaching_mode},</if>
+            <if test="teaching_address != null">teaching_address = #{teaching_address},</if>
+            <if test="start_date != null">start_date = #{start_date},</if>
+            <if test="end_date != null">end_date = #{end_date},</if>
+            <if test="updated_at != null">updated_at = #{updated_at},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 根据ID删除订单 -->
+    <delete id="deleteOrderById" parameterType="int">
+        DELETE FROM orders WHERE id = #{id}
+    </delete>
+
+    <!-- 模糊搜索订单（包含学生和教师信息） -->
+    <select id="searchOrdersWithRelations" parameterType="string" resultMap="orderWithRelations">
+        SELECT DISTINCT
+            o.id AS order_id,
+            o.order_number,
+            o.student_id,
+            o.teacher_id,
+            o.subject_id,
+            o.total_hours,
+            o.total_amount,
+            o.order_status,
+            o.teaching_mode,
+            o.teaching_address,
+            o.start_date,
+            o.end_date,
+            o.created_at AS order_created_at,
+            o.updated_at AS order_updated_at,
+            s.id AS student_id,
+            s.real_name AS student_name,
+            s.gender AS student_gender,
+            s.grade AS student_grade,
+            s.school AS student_school,
+            s.contact_phone AS student_phone,
+            s.parent_name,
+            s.parent_phone,
+            s.address AS student_address,
+            s.learning_status,
+            t.id AS teacher_id,
+            t.real_name AS teacher_name,
+            t.gender AS teacher_gender,
+            t.university,
+            t.major,
+            t.grade_level,
+            t.contact_phone AS teacher_phone,
+            t.wechat_id,
+            t.teaching_style,
+            t.experience_years,
+            t.hourly_rate,
+            t.status AS teacher_status
+        FROM `order` o
+        LEFT JOIN students s ON o.student_id = s.id
+        LEFT JOIN teachers t ON o.teacher_id = t.id
+        <where>
+            <if test="keyword != null and keyword != ''">
+                (
+                    o.order_number LIKE CONCAT('%', #{keyword}, '%')
+                    OR s.real_name LIKE CONCAT('%', #{keyword}, '%')
+                    OR t.real_name LIKE CONCAT('%', #{keyword}, '%')
+                    OR o.order_status LIKE CONCAT('%', #{keyword}, '%')
+                    OR o.teaching_mode LIKE CONCAT('%', #{keyword}, '%')
+                    OR o.teaching_address LIKE CONCAT('%', #{keyword}, '%')
+                )
+            </if>
+        </where>
+        ORDER BY o.updated_at DESC
+    </select>
+
+    <!-- 根据学生ID查询订单列表 -->
+    <select id="getOrdersByStudentId" parameterType="int" resultMap="orderWithRelations">
+        SELECT
+            o.id AS order_id,
+            o.order_number,
+            o.student_id,
+            o.teacher_id,
+            o.subject_id,
+            o.total_hours,
+            o.total_amount,
+            o.order_status,
+            o.teaching_mode,
+            o.teaching_address,
+            o.start_date,
+            o.end_date,
+            o.created_at AS order_created_at,
+            o.updated_at AS order_updated_at,
+            s.id AS student_id,
+            s.real_name AS student_name,
+            s.gender AS student_gender,
+            s.grade AS student_grade,
+            s.school AS student_school,
+            s.contact_phone AS student_phone,
+            s.parent_name,
+            s.parent_phone,
+            s.address AS student_address,
+            s.learning_status,
+            t.id AS teacher_id,
+            t.real_name AS teacher_name,
+            t.gender AS teacher_gender,
+            t.university,
+            t.major,
+            t.grade_level,
+            t.contact_phone AS teacher_phone,
+            t.wechat_id,
+            t.teaching_style,
+            t.experience_years,
+            t.hourly_rate,
+            t.status AS teacher_status
+        FROM `order` o
+        LEFT JOIN students s ON o.student_id = s.id
+        LEFT JOIN teachers t ON o.teacher_id = t.id
+        WHERE o.student_id = #{studentId}
+        ORDER BY o.created_at DESC
+    </select>
+
+    <!-- 根据教师ID查询订单列表 -->
+    <select id="getOrdersByTeacherId" parameterType="int" resultMap="orderWithRelations">
+        SELECT
+            o.id AS order_id,
+            o.order_number,
+            o.student_id,
+            o.teacher_id,
+            o.subject_id,
+            o.total_hours,
+            o.total_amount,
+            o.order_status,
+            o.teaching_mode,
+            o.teaching_address,
+            o.start_date,
+            o.end_date,
+            o.created_at AS order_created_at,
+            o.updated_at AS order_updated_at,
+            s.id AS student_id,
+            s.real_name AS student_name,
+            s.gender AS student_gender,
+            s.grade AS student_grade,
+            s.school AS student_school,
+            s.contact_phone AS student_phone,
+            s.parent_name,
+            s.parent_phone,
+            s.address AS student_address,
+            s.learning_status,
+            t.id AS teacher_id,
+            t.real_name AS teacher_name,
+            t.gender AS teacher_gender,
+            t.university,
+            t.major,
+            t.grade_level,
+            t.contact_phone AS teacher_phone,
+            t.wechat_id,
+            t.teaching_style,
+            t.experience_years,
+            t.hourly_rate,
+            t.status AS teacher_status
+        FROM `order` o
+        LEFT JOIN students s ON o.student_id = s.id
+        LEFT JOIN teachers t ON o.teacher_id = t.id
+        WHERE o.teacher_id = #{teacherId}
+        ORDER BY o.created_at DESC
+    </select>
+
+</mapper>
+
